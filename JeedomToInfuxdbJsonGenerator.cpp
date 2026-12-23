@@ -80,25 +80,28 @@ void JeedomToInfuxdbJsonGenerator::traiterFichier(QFileInfo& fileInfo)
         while (!ligne.isEmpty())
         {
             QStringList champs = QString::fromUtf8(ligne).split(';');
-            QJsonObject nodeJson;
-            nodeJson[entete.at(IdxIndex).simplified()] = champs.at(IdxIndex).simplified();
-            if (!champs.at(CommentIndex).simplified().isEmpty())
+            if (!champs.at(JeedomIndexIndex).simplified().isEmpty())
             {
-                champCommentRemanent = champs.at(CommentIndex).simplified();
+                QJsonObject nodeJson;
+                nodeJson[entete.at(IdxIndex).simplified()] = champs.at(IdxIndex).simplified();
+                if (!champs.at(CommentIndex).simplified().isEmpty())
+                {
+                    champCommentRemanent = champs.at(CommentIndex).simplified();
+                }
+                QString comment = champCommentRemanent;
+                if (champs.at(SubCommentIndex).simplified().isEmpty())
+                {
+                    comment.append(tr("-%1").arg(champs.at(DataTypeIndex).simplified()));
+                }
+                else
+                {
+                    comment.append(tr("-%1").arg(champs.at(SubCommentIndex).simplified()));
+                }
+                nodeJson[entete.at(CommentIndex).simplified()] = comment;
+                nodeJson[entete.at(DataTypeIndex).simplified()] = champs.at(DataTypeIndex).simplified();
+                rootJson[champs.at(JeedomIndexIndex).simplified()] = nodeJson;
+                qDebug() << champs;
             }
-            QString comment = champCommentRemanent;
-            if (champs.at(SubCommentIndex).simplified().isEmpty())
-            {
-                comment.append(tr("-%1").arg(champs.at(DataTypeIndex).simplified()));
-            }
-            else
-            {
-                comment.append(tr("-%1").arg(champs.at(SubCommentIndex).simplified()));
-            }
-            nodeJson[entete.at(CommentIndex).simplified()] = comment;
-            nodeJson[entete.at(DataTypeIndex).simplified()] = champs.at(DataTypeIndex).simplified();
-            rootJson[champs.at(JeedomIndexIndex).simplified()] = nodeJson;
-            qDebug() << champs;
             ligne = fin.readLine();
         }
         fin.close();
@@ -106,7 +109,7 @@ void JeedomToInfuxdbJsonGenerator::traiterFichier(QFileInfo& fileInfo)
         log(jsonDoc.toJson());
         QFile fout(tr("%1/%2.json")
                        .arg(fileInfo.absolutePath())
-                   .arg(fileInfo.baseName()));
+                       .arg(fileInfo.baseName()));
         if (fout.open(QIODevice::WriteOnly))
         {
             fout.write(jsonDoc.toJson());

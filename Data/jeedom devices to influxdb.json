@@ -10,7 +10,7 @@
         "Idx": "1028"
     },
     "1029": {
-        "Comment": "Linky-Année",
+        "Comment": "Linky-Ann�e",
         "DataType": "kWh",
         "Idx": "1029"
     },
@@ -95,12 +95,12 @@
         "Idx": "1330"
     },
     "1331": {
-        "Comment": "PAC-T Véranda",
+        "Comment": "PAC-T V�randa",
         "DataType": "Temperature",
         "Idx": "1331"
     },
     "1332": {
-        "Comment": "PAC-T extérieure",
+        "Comment": "PAC-T ext�rieure",
         "DataType": "Temperature",
         "Idx": "1332"
     },
@@ -340,14 +340,14 @@
         "Idx": "144"
     },
     "1554": {
-        "Comment": "Entrée-Temperature",
+        "Comment": "Labo �lectronique-Temperature",
         "DataType": "Temperature",
-        "Idx": "65"
+        "Idx": "1554"
     },
     "1555": {
-        "Comment": "Entrée-Humidity",
+        "Comment": "Labo �lectronique-Humidity",
         "DataType": "Humidity",
-        "Idx": "65"
+        "Idx": "1554"
     },
     "1556": {
         "Comment": "Cellier-Temperature",
@@ -370,7 +370,7 @@
         "Idx": "68"
     },
     "1583": {
-        "Comment": "Atelier-Tableau éléctrique",
+        "Comment": "Atelier-Tableau �l�ctrique",
         "DataType": "Temperature",
         "Idx": "1482"
     },
@@ -384,20 +384,25 @@
         "DataType": "Humidity",
         "Idx": "437"
     },
-    "1668": {
-        "Comment": "Extérieur sous abri-Temperature",
+    "2030": {
+        "Comment": "Ext�rieur sous abri-Temperature",
         "DataType": "Temperature",
         "Idx": "103"
     },
-    "1669": {
-        "Comment": "Extérieur sous abri-U Batterie",
-        "DataType": "Utility",
-        "Idx": "103"
+    "2339": {
+        "Comment": "Entr�e-Temperature",
+        "DataType": "Temperature",
+        "Idx": "65"
     },
-    "278": {
-        "Comment": "Extérieur sous abri-Humidity",
-        "DataType": "Humidity",
-        "Idx": "103"
+    "2414": {
+        "Comment": "Grange � bois-Temperature",
+        "DataType": "Temperature",
+        "Idx": "2414"
+    },
+    "2598": {
+        "Comment": "R�p�teur terrasse-Temperature",
+        "DataType": "Temperature",
+        "Idx": "2598"
     },
     "29": {
         "Comment": "LFBO-Temperature",
@@ -430,22 +435,22 @@
         "Idx": "337"
     },
     "343": {
-        "Comment": "Véranda-Temperature",
+        "Comment": "V�randa-Temperature",
         "DataType": "Temperature",
         "Idx": "343"
     },
     "344": {
-        "Comment": "Véranda-Humidity",
+        "Comment": "V�randa-Humidity",
         "DataType": "Humidity",
         "Idx": "343"
     },
     "345": {
-        "Comment": "Véranda-Barometer",
+        "Comment": "V�randa-Barometer",
         "DataType": "Barometer",
         "Idx": "343"
     },
     "346": {
-        "Comment": "Véranda-LinkQuality",
+        "Comment": "V�randa-LinkQuality",
         "DataType": "LinkQuality",
         "Idx": "343"
     },
@@ -460,72 +465,72 @@
         "Idx": "337"
     },
     "353": {
-        "Comment": "Véranda-U Batterie",
+        "Comment": "V�randa-U Batterie",
         "DataType": "mV",
         "Idx": "343"
     },
     "354": {
-        "Comment": "Véranda-% batterie",
+        "Comment": "V�randa-% batterie",
         "DataType": "Percent",
         "Idx": "343"
     },
     "368": {
-        "Comment": "Pièce musique-Temperature",
+        "Comment": "Pi�ce musique-Temperature",
         "DataType": "Temperature",
         "Idx": "368"
     },
     "369": {
-        "Comment": "Pièce musique-Humidity",
+        "Comment": "Pi�ce musique-Humidity",
         "DataType": "Humidity",
         "Idx": "368"
     },
     "370": {
-        "Comment": "Pièce musique-Barometer",
+        "Comment": "Pi�ce musique-Barometer",
         "DataType": "Barometer",
         "Idx": "368"
     },
     "371": {
-        "Comment": "Pièce musique-LinkQuality",
+        "Comment": "Pi�ce musique-LinkQuality",
         "DataType": "LinkQuality",
         "Idx": "368"
     },
     "373": {
-        "Comment": "Pièce musique-U Batterie",
+        "Comment": "Pi�ce musique-U Batterie",
         "DataType": "mV",
         "Idx": "368"
     },
     "374": {
-        "Comment": "Pièce musique-% batterie",
+        "Comment": "Pi�ce musique-% batterie",
         "DataType": "Percent",
         "Idx": "368"
     },
     "376": {
-        "Comment": "Bureau télétravail-Temperature",
+        "Comment": "Bureau t�l�travail-Temperature",
         "DataType": "Temperature",
         "Idx": "376"
     },
     "377": {
-        "Comment": "Bureau télétravail-Humidity",
+        "Comment": "Bureau t�l�travail-Humidity",
         "DataType": "Humidity",
         "Idx": "376"
     },
     "378": {
-        "Comment": "Bureau télétravail-Barometer",
+        "Comment": "Bureau t�l�travail-Barometer",
         "DataType": "Barometer",
         "Idx": "376"
     },
     "379": {
-        "Comment": "Bureau télétravail-LinkQuality",
+        "Comment": "Bureau t�l�travail-LinkQuality",
         "DataType": "LinkQuality",
         "Idx": "376"
     },
     "381": {
-        "Comment": "Bureau télétravail-U Batterie",
+        "Comment": "Bureau t�l�travail-U Batterie",
         "DataType": "mV",
         "Idx": "376"
     },
     "382": {
-        "Comment": "Bureau télétravail-% batterie",
+        "Comment": "Bureau t�l�travail-% batterie",
         "DataType": "Percent",
         "Idx": "376"
     },

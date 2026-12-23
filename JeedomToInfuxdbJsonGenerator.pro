@@ -18,3 +18,4 @@ SOURCES += main.cpp\
 HEADERS  += JeedomToInfuxdbJsonGenerator.h
 
 FORMS    += JeedomToInfuxdbJsonGenerator.ui
+

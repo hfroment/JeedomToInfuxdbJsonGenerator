@@ -1,4 +1,4 @@
-#include "JeedomToInfuxdbJsonGenerator.h".h"
+#include "JeedomToInfuxdbJsonGenerator.h"
 #include <QApplication>
 
 int main(int argc, char *argv[])
