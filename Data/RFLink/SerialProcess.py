@@ -1,6 +1,7 @@
 import logging
 import multiprocessing
 import time
+import queue
 
 import serial
 
@@ -8,61 +9,64 @@ import serial
 class SerialProcess(multiprocessing.Process):
     def __init__(self, messageQ, commandQ, config) -> None:
         self.logger = logging.getLogger('RFLinkGW.SerialProcessing')
-
         self.logger.info("Starting...")
         multiprocessing.Process.__init__(self)
-
         self.__messageQ = messageQ
         self.__commandQ = commandQ
-
         self.gatewayPort = config['rflink_tty_device']
         self.sp = serial.Serial()
-        self.connect()
-
         self.processing_exception = config['rflink_direct_output_params']
-
         self.processing_signed = config['rflink_signed_output_params']
-
         self.processing_wdir = config['rflink_wdir_output_params']
 
     def close(self) -> None:
-        self.sp.close()
+        if self.sp.is_open:
+            self.sp.close()
         self.logger.debug('Serial closed')
         self.log2Mqtt('Serial closed')
 
     def prepare_output(self, data_in) -> list:
         out = []
-        data = data_in.decode("ascii").replace(";\r\n", "").split(";")
+        try:
+            data = data_in.decode("ascii").strip().strip(";").split(";")
+        except UnicodeDecodeError:
+            self.logger.warning("Ignoring non-ASCII RFLink frame")
+            return out
         self.logger.debug("Received message:%s" % (data))
-        if len(data) > 3 and data[0] == '20':
+        if len(data) < 5 or data[0] != '20':
+            return out
+        try:
             family = data[2]
-            deviceId = data[3].split("=")[1]
-            switch = data[4].split("=")[1]
-            d = {}
-            for t in data[4:]:
-                token = t.split("=")
-                d[token[0]] = token[1]
-            for key in d:
+            parameters = {}
+            for token in data[3:]:
+                if "=" not in token:
+                    continue
+                key, value = token.split("=", 1)
+                parameters[key] = value
+            deviceId = parameters.get("ID")
+            switch = parameters.get("SWITCH")
+            if not deviceId:
+                return out
+            for key, value in parameters.items():
+                if key in ("ID", "SWITCH"):
+                    continue
                 if key in self.processing_exception:
-                    val = d[key]
+                    val = value
                 elif key in self.processing_signed:
-                    # Hexadecimal, high bit contains negative sign, division by 10
-                    if int(d[key], 16) & 0x8000:
-                        val = -( float (int(d[key], 16) & 0x7FFF) / 10 )
+                    raw = int(value, 16)
+                    if raw & 0x8000:
+                        val = -(float(raw & 0x7FFF) / 10)
                     else:
-                        val = float (int(d[key], 16)) / 10
+                        val = float(raw) / 10
                 elif key in self.processing_wdir:
-                    # Integer value from 0-15, reflecting 0-360 degrees in 22.5 degree steps
-                    val = int(d[key], 10) * 22.5
+                    val = int(value, 10) * 22.5
                 else:
-                    val = float (int(d[key], 16)) / 10
-                    # Hexadecimal, division by 10
-                if key == "CMD":
+                    val = float(int(value, 16)) / 10
+                if key == "CMD" and switch:
                     topic_out = "%s/%s/%s/READ/%s" % (family, deviceId, switch, key)
                 else:
                     topic_out = "%s/%s/READ/%s" % (family, deviceId, key)
                 self.logger.debug('set topic to: %s' % (topic_out))
-
                 data_out = {
                     'method': 'publish',
                     'topic': topic_out,
@@ -73,7 +77,9 @@ class SerialProcess(multiprocessing.Process):
                     'qos': 0,
                     'timestamp': time.time()
                 }
-                out = out + [data_out]
+                out.append(data_out)
+        except (TypeError, ValueError, KeyError) as e:
+            self.logger.warning("Ignoring malformed RFLink frame %r: %s", data, e)
         return out
 
     def prepare_input(self, task):
@@ -82,7 +88,7 @@ class SerialProcess(multiprocessing.Process):
         return out_str
 
     def connect(self) -> None:
-        if not self.sp.isOpen():
+        if not self.sp.is_open:
             try:
                 self.logger.info('Connecting to serial')
                 self.log2Mqtt('Connecting to serial')
@@ -106,18 +112,20 @@ class SerialProcess(multiprocessing.Process):
 
 
     def run(self):
-
-        self.sp.flushInput()
+        self.connect()
+        if self.sp.is_open:
+            self.sp.flushInput()
         while True:
             try:
-                if not self.__commandQ.empty():
-                    task = self.__commandQ.get()
-                    # send it to the serial device
+                task = self.__commandQ.get(timeout=0.05)
+                if self.sp.is_open:
                     self.sp.write(self.prepare_input(task).encode('ascii'))
+            except queue.Empty:
+                pass
             except Exception as e:
                 self.logger.error("Send error:%s" % (format(e)))
             try:
-                if (self.sp.inWaiting() > 0):
+                if self.sp.is_open and self.sp.inWaiting() > 0:
                     data = self.sp.readline()
                     task_list = self.prepare_output(data)
                     for task in task_list:

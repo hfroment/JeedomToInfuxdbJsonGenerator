@@ -1,6 +1,8 @@
 import logging
 import multiprocessing
 import time
+import queue
+import json
 
 import paho.mqtt.client as mqtt
 
@@ -33,14 +35,14 @@ class MQTTClient(multiprocessing.Process):
         self.mqttDataPrefix = self.config['mqtt_prefix']
         self.mqttDataFormat = self.config['mqtt_format']
         self._mqttConn = mqtt.Client(client_id='RFLinkGateway')
-#        self._mqttConn.username_pw_set(self.config['mqtt_user'], self.config['mqtt_password'])
-
         self._mqttConn.on_disconnect = self._on_disconnect
         self._mqttConn.on_publish = self._on_publish
         self._mqttConn.on_message = self._on_message
         self._mqttConn.on_connect = self._on_connect
-        self.connect(self.config)
-        
+        user = str(self.config.get('mqtt_user', '')).strip()
+        password = str(self.config.get('mqtt_password', '')).strip()
+        if user and not user.startswith('your_'):
+            self._mqttConn.username_pw_set(user, password)
 
     def connect (self,config) -> None:
         try:
@@ -62,7 +64,6 @@ class MQTTClient(multiprocessing.Process):
         if rc != 0:
             self.logger.error("Unexpected disconnection.")
             self.client_connected = False
-            self.connect(self.config)
 
     def _on_publish(self, client, userdata, mid) -> None:
         self.logger.debug("Message " + str(mid) + " published.")
@@ -86,9 +87,9 @@ class MQTTClient(multiprocessing.Process):
         topic = "%s/%s" % (self.config['mqtt_prefix'], task['topic'])
         if self.mqttDataFormat == 'json':
             if is_number(task['payload']):
-                task['payload'] = '{"value": ' + str(task['payload']) + '}'
+                task['payload'] = json.dumps({'value': float(task['payload'])})
             else:
-                task['payload'] = '{"value": "' + str(task['payload']) + '"}'
+                task['payload'] = json.dumps({'value': str(task['payload'])})
         try:
             result = self._mqttConn.publish(topic, payload=task['payload'])
             self.logger.debug('Sending message %s :%s, result:%s' % (result.mid, task, result.rc))
@@ -99,17 +100,17 @@ class MQTTClient(multiprocessing.Process):
             self.__messageQ.put(task)
 
     def run(self):
+        self.connect(self.config)
+        self._mqttConn.loop_start()
         while True:
-            if self.client_connected == False:
-                #TODO Add reconnection limit
-                time.sleep (1+2*self.connect_retry_counter)
-                self.logger.error('Reconnecting, try:%s' % (self.connect_retry_counter+1))
-                self.connect(self.config)
-                self.connect_retry_counter += 1    
-            if not self.__messageQ.empty():
-                task = self.__messageQ.get()
+            if not self.client_connected:
+                delay = min(30, 1 + 2 * self.connect_retry_counter)
+                time.sleep(delay)
+                self.logger.error('Waiting for MQTT reconnection, try:%s' % (self.connect_retry_counter+1))
+                self.connect_retry_counter += 1
+            try:
+                task = self.__messageQ.get(timeout=0.1)
                 if task['method'] == 'publish':
                     self.publish(task)
-            else:
-                time.sleep(0.1)
-            self._mqttConn.loop()
+            except queue.Empty:
+                pass
