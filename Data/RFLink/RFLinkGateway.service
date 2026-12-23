@@ -1,0 +1,19 @@
+[Unit]
+Description=RFLinkGateway
+After=multi-user.target
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+WorkingDirectory=/home/flea/scripts/RFLink-mqtt
+# Set correct path
+ExecStart=/usr/bin/python3 -u /home/flea/scripts/RFLink-mqtt/RFLinkGateway.py
+StandardOutput=inherit
+# Or use StandardOutput=null if you don't want Zigbee2MQTT messages filling syslog, for more options see systemd.exec(5)
+StandardError=inherit
+Restart=always
+RestartSec=10s
+User=flea
+
+[Install]
+WantedBy=multi-user.target

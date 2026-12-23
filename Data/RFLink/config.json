@@ -1,0 +1,28 @@
+{
+  "mqtt_host": "192.168.1.166",
+  "mqtt_port": 1883,
+  "mqtt_prefix": "RFLINK",
+  "mqtt_format": "ascii",
+  "mqtt_message_timeout": 60,
+  "mqtt_user":"your_mqtt_user",
+  "mqtt_password":"your_mqtt_password",
+  "rflink_tty_device": "/dev/serial/by-path/pci-0000:00:14.0-usb-0:1:1.0",
+  "rflink_direct_output_params": [
+    "BAT",
+    "CMD",
+    "SET_LEVEL",
+    "SWITCH",
+    "HUM",
+    "CHIME",
+    "PIR",
+    "SMOKEALERT"
+  ],
+  "rflink_signed_output_params": [
+    "TEMP",
+    "WINCHL",
+    "WINTMP"
+  ],
+  "rflink_wdir_output_params": [
+    "WINDIR"
+  ]
+}
