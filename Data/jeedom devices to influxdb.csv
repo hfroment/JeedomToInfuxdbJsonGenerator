@@ -1,0 +1,125 @@
+Comment;;DataType;Idx;Jeedom
+Salon-Gateway;;Temperature;144;1546
+Extérieur sous abri;;Temperature;103;2030
+Cellier;;Temperature;38;1556
+;;Humidity;38;1558
+Moulin;;Temperature;68;1560
+;;Humidity;68;1561
+Cave moulin;;Temperature;437;1648
+;;Humidity;437;1649
+Labo électronique;;Temperature;1554;1554
+;;Humidity;1554;1555
+Entrée;;Temperature;65;2339
+Chambre;;Temperature;337;337
+;;Humidity;337;338
+;;Barometer;337;339
+;U Batterie;mV;337;351
+;% batterie;Percent;337;352
+;;LinkQuality;337;340
+Véranda;;Temperature;343;343
+;;Humidity;343;344
+;;Barometer;343;345
+;U Batterie;mV;343;353
+;% batterie;Percent;343;354
+;;LinkQuality;343;346
+Bureau télétravail;;Temperature;376;376
+;;Humidity;376;377
+;;Barometer;376;378
+;U Batterie;mV;376;381
+;% batterie;Percent;376;382
+;;LinkQuality;376;379
+LFBO;;Temperature;25;29
+;;Humidity;25;30
+;;Barometer;25;44
+Muret Lherm;;Temperature;26;1228
+;;Humidity;26;1239
+;;dd;26;1240
+;;ff;26;1241
+;;dx10;26;1242
+;;fxi10;26;1243
+Pièce musique;;Temperature;368;368
+;;Humidity;368;369
+;;Barometer;368;370
+;U Batterie;mV;368;373
+;% batterie;Percent;368;374
+;;LinkQuality;368;371
+Cuisine;;Leak;398;398
+;U Batterie;mV;398;396
+;% batterie;Percent;398;397
+;;LinkQuality;398;394
+Salon;;Temperature;4;548
+;;Humidity;4;549
+;;Barometer;4;550
+;U Batterie;mV;4;552
+;% batterie;Percent;4;553
+;;LinkQuality;4;551
+SPA;;Temperature;561;561
+;;Humidity;561;562
+;;Barometer;561;564
+;U Batterie;mV;561;566
+;% batterie;Percent;561;567
+;;LinkQuality;561;565
+Mezzanine;;Temperature;155;1048
+;;Humidity;155;1049
+;;LinkQuality;155;1051
+;U Batterie;mV;155;1052
+;% batterie;Percent;155;1053
+Linky;Jour;kWh;1027;1027
+;Mois;kWh;1028;1028
+;Année;kWh;1029;1029
+;Heure;kWh;1030;1030
+;P max;kVA;1031;1031
+Fibre;Download;Utility;4;1251
+;Upload;Utility;3;1252
+PAC;T extérieure;Temperature;1332;1332
+;T flow;Temperature;1333;1333
+;T Salon;Temperature;1330;1330
+;T Véranda;Temperature;1331;1331
+;[Atelier][melcloud][MinTemperature_0];Temperature;1429;1429
+;[Atelier][melcloud][MaxTemperature_0];Temperature;1430;1430
+;[Atelier][melcloud][MaxSetTemperature_0];Temperature;1431;1431
+;[Atelier][melcloud][MinSetTemperature_0];Temperature;1432;1432
+;[Atelier][melcloud][FlowTemperatureZone1];Temperature;1433;1433
+;[Atelier][melcloud][FlowTemperatureZone2];Temperature;1434;1434
+;[Atelier][melcloud][FlowTemperatureBoiler];Temperature;1435;1435
+;[Atelier][melcloud][ReturnTemperature];Temperature;1436;1436
+;[Atelier][melcloud][ReturnTemperatureZone1];Temperature;1437;1437
+;[Atelier][melcloud][ReturnTemperatureZone2];Temperature;1438;1438
+;[Atelier][melcloud][ReturnTemperatureBoiler];Temperature;1439;1439
+;[Atelier][melcloud][BoilerStatus];Binary;1440;1440
+;[Atelier][melcloud][BoosterHeater1Status];Binary;1441;1441
+;[Atelier][melcloud][BoosterHeater2Status];Binary;1442;1442
+;[Atelier][melcloud][BoosterHeater2PlusStatus];Binary;1443;1443
+;[Atelier][melcloud][ImmersionHeaterStatus];Binary;1444;1444
+;[Atelier][melcloud][WaterPump1Status];Binary;1445;1445
+;[Atelier][melcloud][WaterPump2Status];Binary;1446;1446
+;[Atelier][melcloud][WaterPump3Status];Binary;1447;1447
+;[Atelier][melcloud][ValveStatus3Way];Binary;1448;1448
+;[Atelier][melcloud][ValveStatus2Way];Binary;1449;1449
+;[Atelier][melcloud][WaterPump4Status];Binary;1450;1450
+;[Atelier][melcloud][ValveStatus2Way2a];Binary;1451;1451
+;[Atelier][melcloud][ValveStatus2Way2b];Binary;1452;1452
+;[Atelier][melcloud][TankWaterTemperature];Temperature;1453;1453
+;[Atelier][melcloud][ThermostatStatusZone1];Binary;1454;1454
+;[Atelier][melcloud][ThermostatStatusZone2];Binary;1455;1455
+;[Atelier][melcloud][MixingTankWaterTemperature];Temperature;1456;1456
+;[Atelier][melcloud][CondensingTemperature];Temperature;1457;1457
+;[Atelier][melcloud][DemandPercentage];Percent;1458;1458
+;[Atelier][melcloud][DailyHeatingEnergyConsumed];kWh;1459;1459
+;[Atelier][melcloud][DailyHeatingEnergyProduced];kWh;1460;1460
+;[Atelier][melcloud][Power];Binary;1461;1461
+;[Atelier][melcloud][SetTemperatureZone1];Temperature;1465;1465
+;[Atelier][melcloud][SetTemperatureZone2];Temperature;1466;1466
+;[Atelier][melcloud][SetTankWaterTemperature];Temperature;1467;1467
+;[Atelier][melcloud][TargetHCTemperatureZone1];Temperature;1468;1468
+;[Atelier][melcloud][TargetHCTemperatureZone2];Temperature;1469;1469
+;[Atelier][melcloud][HolidayMode];Binary;1470;1470
+;[Atelier][melcloud][SetHeatFlowTemperatureZone1];Temperature;1471;1471
+;[Atelier][melcloud][SetHeatFlowTemperatureZone2];Temperature;1472;1472
+;[Atelier][melcloud][CurrentEnergyConsumed];kWh;1473;1473
+;[Atelier][melcloud][CurrentEnergyProduced];kWh;1474;1474
+;[Atelier][melcloud][MinTemperature];Temperature;1475;1475
+;[Atelier][melcloud][MaxTemperature];Temperature;1476;1476
+Atelier;Tableau éléctrique;Temperature;1482;1583
+Grange à bois;;Temperature;2414;2414
+Répéteur terrasse;;Temperature;2598;2598

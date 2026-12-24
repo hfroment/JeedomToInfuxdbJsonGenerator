@@ -404,6 +404,31 @@
         "DataType": "Temperature",
         "Idx": "2598"
     },
+    "2619": {
+        "Comment": "Puydaniel-Temperature",
+        "DataType": "Temperature",
+        "Idx": "2619"
+    },
+    "2620": {
+        "Comment": "Puydaniel-Humidity",
+        "DataType": "Humidity",
+        "Idx": "2620"
+    },
+    "2624": {
+        "Comment": "Puydaniel-ff",
+        "DataType": "ff",
+        "Idx": "2624"
+    },
+    "2625": {
+        "Comment": "Puydaniel-fxi10",
+        "DataType": "fxi10",
+        "Idx": "2625"
+    },
+    "2628": {
+        "Comment": "Puydaniel-dd",
+        "DataType": "dd",
+        "Idx": "2628"
+    },
     "29": {
         "Comment": "LFBO-Temperature",
         "DataType": "Temperature",
