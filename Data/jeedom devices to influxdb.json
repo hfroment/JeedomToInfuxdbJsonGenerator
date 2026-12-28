@@ -429,6 +429,11 @@
         "DataType": "dd",
         "Idx": "2628"
     },
+    "2629": {
+        "Comment": "Salon-Gateway-RF24-Temperature",
+        "DataType": "Temperature",
+        "Idx": "2629"
+    },
     "29": {
         "Comment": "LFBO-Temperature",
         "DataType": "Temperature",

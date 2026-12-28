@@ -8,6 +8,8 @@ Example MQTT topic:
 """
 
 import argparse
+from collections import deque
+from dataclasses import dataclass
 import logging
 import os
 import signal
@@ -57,10 +59,25 @@ V_INDEX = {name: index for index, name in enumerate(V_CODES)}
 I_INDEX = {name: index for index, name in enumerate(I_CODES)}
 V_ALIASES = {"LIGHT": "STATUS"}
 
+# Only allow explicitly safe internal commands from MQTT -> serial
+ALLOWED_MQTT_I_CODES = {
+    "REBOOT",
+    "HEARTBEAT_REQUEST",
+    "PING",
+    "PRESENTATION",
+    "DISCOVER_REQUEST",
+}
+
 STOP = threading.Event()
 serial_lock = threading.Lock()
 serial_port = None
 mqtt_client = None
+
+
+@dataclass
+class _EchoEntry:
+    expires_at: float
+    count: int
 
 
 def parse_args():
@@ -98,6 +115,12 @@ def parse_args():
     parser.add_argument(
         "--topic-prefix",
         default=os.getenv("MYSENSORS_TOPIC_PREFIX", "topic"),
+    )
+    parser.add_argument(
+        "--echo-ttl",
+        type=float,
+        default=float(os.getenv("MYSENSORS_ECHO_TTL", "10.0")),
+        help="Seconds to keep serial echo signatures in memory",
     )
     parser.add_argument(
         "--log-level",
@@ -156,6 +179,8 @@ def serial_frame_from_mqtt(topic, payload, topic_prefix):
     if data_type.startswith("I_"):
         command = "3"
         subtype_name = data_type[2:]
+        if subtype_name not in ALLOWED_MQTT_I_CODES:
+            raise ValueError(f"internal data type not allowed from MQTT: {data_type}")
         subtype = I_INDEX.get(subtype_name)
         if subtype is None:
             raise ValueError(f"unknown internal data type: {data_type}")
@@ -206,6 +231,14 @@ def on_disconnect(client, userdata, reason_code, properties=None):
 
 
 def on_mqtt_message(client, userdata, message):
+    if message.retain:
+        logging.debug("Ignoring retained MQTT message: %s", message.topic)
+        return
+
+    if userdata.consume_serial_echo(message.topic, message.payload):
+        logging.debug("Ignoring MQTT echo from serial gateway: %s", message.topic)
+        return
+
     try:
         payload = message.payload.decode("utf-8").strip()
         frame = serial_frame_from_mqtt(
@@ -230,12 +263,47 @@ def on_mqtt_message(client, userdata, message):
 
 
 class BridgeUserData:
-    def __init__(self, topic_prefix):
+    def __init__(self, topic_prefix, echo_ttl=10.0, max_entries=2048):
         self.topic_prefix = topic_prefix
+        self._echo_lock = threading.Lock()
+        self._echoes = deque()  # deque of ((topic, payload_bytes), _EchoEntry)
+        self._echo_ttl = echo_ttl
+        self._max_entries = max_entries
+
+    def mark_serial_publish(self, topic, payload_bytes):
+        now = time.monotonic()
+        key = (topic, payload_bytes)
+        with self._echo_lock:
+            self._prune_locked(now)
+            for existing_key, entry in self._echoes:
+                if existing_key == key:
+                    entry.expires_at = now + self._echo_ttl
+                    entry.count += 1
+                    return
+            if len(self._echoes) >= self._max_entries:
+                self._echoes.popleft()
+            self._echoes.append((key, _EchoEntry(now + self._echo_ttl, 1)))
+
+    def consume_serial_echo(self, topic, payload_bytes):
+        now = time.monotonic()
+        key = (topic, payload_bytes)
+        with self._echo_lock:
+            self._prune_locked(now)
+            for index, (existing_key, entry) in enumerate(self._echoes):
+                if existing_key == key and entry.count > 0:
+                    entry.count -= 1
+                    if entry.count == 0:
+                        del self._echoes[index]
+                    return True
+            return False
+
+    def _prune_locked(self, now):
+        while self._echoes and self._echoes[0][1].expires_at <= now:
+            self._echoes.popleft()
 
 
 def create_mqtt_client(args):
-    userdata = BridgeUserData(args.topic_prefix)
+    userdata = BridgeUserData(args.topic_prefix, echo_ttl=args.echo_ttl)
 
     try:
         client = mqtt.Client(
@@ -259,6 +327,7 @@ def create_mqtt_client(args):
         qos=1,
         retain=True,
     )
+    client.bridge_userdata = userdata
     return client
 
 
@@ -311,7 +380,9 @@ def main():
             parts = line.split(";")
             relative_topic, payload = mqtt_topic_from_serial(parts)
             topic = f"{args.topic_prefix}/{relative_topic}"
-            mqtt_client.publish(topic, payload, qos=1)
+            payload_bytes = payload.encode("utf-8")
+            mqtt_client.bridge_userdata.mark_serial_publish(topic, payload_bytes)
+            mqtt_client.publish(topic, payload_bytes, qos=1)
         except (serial.SerialException, OSError) as error:
             logging.error("Serial gateway disconnected: %s", error)
             with serial_lock:
